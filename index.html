@@ -102,8 +102,6 @@
   details.optional{margin-top:14px}
   details.optional>summary::-webkit-details-marker{display:none}
   details.optional>summary{list-style:none;cursor:pointer;color:var(--amber);font-size:13px;font-weight:600;padding:4px 0}
-  .pay{margin:16px 0 4px;padding:12px 14px;border:1px solid #ff4545;border-radius:10px;background:rgba(255,69,69,.10);color:#ff5a5a;font-weight:700;text-align:left}
-  .pay span{display:block;font-weight:600;color:#ff8f8f;margin-top:3px}
   .sale{margin:22px auto 0;max-width:640px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:center;padding:14px 18px;border-radius:14px;background:linear-gradient(90deg,#ffe14d,#ffb800);color:#1a1300;box-shadow:0 0 34px rgba(255,200,0,.28)}
   .sale[hidden]{display:none}
   .sale-text{text-align:left;line-height:1.25}
@@ -118,6 +116,25 @@
   .save{font-size:12px;color:var(--amber);margin:0 0 12px}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
   .err{color:var(--bad);font-size:14px;margin:14px 0 0;min-height:1px}
+  .okc{text-align:center;padding:6px 0 0}
+  .okc .check{width:56px;height:56px;border-radius:50%;background:rgba(74,222,128,.15);color:var(--ok);display:grid;place-items:center;font-size:30px;margin:0 auto 12px}
+  .okc .kick{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--amber);font-weight:600;margin-top:2px}
+  .okc h3{margin:4px 0 2px;font-size:22px}
+  .okc .who{font-size:14px;color:var(--muted);margin:0}
+  .pcard{margin:18px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card2);text-align:left;overflow:hidden}
+  .pcard .r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .pcard .r:last-child{border-bottom:0}
+  .pcard .k{font-size:13px;color:var(--muted)}
+  .pcard .amt{font-size:26px;font-weight:700;color:var(--amber)}
+  .pcard .pill{font-size:13px;font-weight:600;background:rgba(255,200,60,.14);color:#ffd36b;border:1px solid rgba(255,200,60,.4);padding:3px 10px;border-radius:99px}
+  .pcard .num{font-size:16px;font-weight:700}
+  .pcard .memo{padding:10px 16px;background:rgba(23,198,83,.06);font-size:12px;color:var(--muted)}
+  .pcard.sm{padding:6px 0;font-size:13px}
+  .pcard.sm .r{border:0;padding:4px 16px}
+  .pcard.sm .r span:last-child{text-align:right}
+  .cpy{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .cpy:hover{border-color:var(--amber)}
+  .okc .foot{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
   .ok-box{text-align:center;padding:14px 0 6px}
   .ok-box .check{width:56px;height:56px;border-radius:50%;background:rgba(74,222,128,.15);color:var(--ok);display:grid;place-items:center;font-size:30px;margin:0 auto 12px}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -478,7 +495,7 @@ function openModal(ev, role){
       if(res.config) applyConfig(res.config);
       if(res.counts) applyCounts(res.counts);
       render();
-      if(res.ok){ showSuccess(ev, role, String(payload.name||''), (res.amount != null ? '$' + res.amount : (hasPrice ? tv.textContent : ''))); }
+      if(res.ok){ showSuccess(ev, role, String(payload.name||''), payload, (res.amount != null ? '$' + res.amount : (hasPrice ? tv.textContent : ''))); }
       else { err.textContent = res.error || 'Something went wrong.'; submit.disabled=false; submit.textContent='Lock in my spot'; if(res.counts) openModal(ev, role); }
     });
   };
@@ -496,16 +513,74 @@ function send(payload){
     .then(function(r){return r.json();})
     .catch(function(){ return {ok:false,error:'Could not reach the sign-up service. Please try again.'}; });
 }
-function showSuccess(ev, role, name, total){
+function fmtDue(ev){
+  var p = ev.due.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]);
+  var late = new Date() > new Date(+p[0], +p[1]-1, +p[2], 23, 59, 59);
+  return late ? 'Due now' : d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+}
+function parseSlot(txt){
+  var d = txt.match(/(\d{1,2})\/(\d{1,2})/); if(!d) return null;
+  var t = txt.match(/(\d{1,2})\s*(am|pm)\s*[-–]\s*(\d{1,2})\s*(am|pm)/i); if(!t) return null;
+  var mo=+d[1], day=+d[2], yr = mo>=6 ? 2026 : 2027;
+  function h(n,ap){ n=+n%12; return ap.toLowerCase()==='pm' ? n+12 : n; }
+  function pad(n){ return (n<10?'0':'')+n; }
+  var ds = yr+pad(mo)+pad(day);
+  return {s: ds+'T'+pad(h(t[1],t[2]))+'0000', e: ds+'T'+pad(h(t[3],t[4]))+'0000'};
+}
+function downloadCal(ev, role, payload, total){
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chopped Doomsday//EN'];
+  var stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  var n=0;
+  function add(title, lines){ n++; L.push('BEGIN:VEVENT','UID:cd'+Date.now()+'-'+n+'@choppeddoomsday','DTSTAMP:'+stamp,'SUMMARY:'+title); lines.forEach(function(x){L.push(x);}); L.push('END:VEVENT'); }
+  var slots = role==='judge' ? (payload.sessions||[]) : ev.dates.map(function(d){ return d[0]+', '+d[1]; });
+  slots.forEach(function(sl){
+    var p = parseSlot(sl.replace(/\s*[·]\s*Finals/i,' (finals)')); if(!p) return;
+    add('Chopped Doomsday: '+ev.name+(role==='judge'?' (judge)':''), ['DTSTART:'+p.s,'DTEND:'+p.e,'DESCRIPTION:'+sl+(role==='chef'?'. Chefs who advance to the finals must be available both days.':'')]);
+  });
+  if(total && total!=='$0'){
+    var dp = ev.due.split('-'); var ds = dp.join(''); var nx = new Date(+dp[0], +dp[1]-1, +dp[2]+1);
+    var ns = nx.getFullYear()+('0'+(nx.getMonth()+1)).slice(-2)+('0'+nx.getDate()).slice(-2);
+    add('Chopped Doomsday payment due: '+total, ['DTSTART;VALUE=DATE:'+ds,'DTEND;VALUE=DATE:'+ns,'DESCRIPTION:Send '+total+' via Zelle to '+ZELLE+'. Put your name in the memo.','BEGIN:VALARM','TRIGGER:-P2D','ACTION:DISPLAY','DESCRIPTION:Chopped Doomsday payment due','END:VALARM']);
+  }
+  L.push('END:VCALENDAR');
+  var blob = new Blob([L.join('\r\n')],{type:'text/calendar;charset=utf-8'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'chopped-doomsday.ics';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); },500);
+}
+function row(k,v,cls){ var r=el('div','r'); r.appendChild(el('span','k',k)); r.appendChild(el('span',cls||null,v)); return r; }
+function showSuccess(ev, role, name, payload, total){
   var m=$('modal'); m.textContent='';
   var x = el('button','x','×'); x.type='button'; x.onclick=closeModal; m.appendChild(x);
-  var box = el('div','ok-box');
+  var box = el('div','okc');
   box.appendChild(el('div','check','✓'));
-  box.appendChild(el('h3',null,"You're in!"));
-  var p = el('p','lead', (name? name.split(' ')[0] + ', you' : 'You') + ' are signed up for ' + ev.name + (role==='judge'?' as a judge':(ev.team?' as a team':' as a chef')) + '. ' + (total && total!=='$0' ? 'Total: ' + total + '. ' : '') + 'A confirmation email is on its way.');
-  box.appendChild(p);
-  if(total && total!=='$0'){ var pay = el('div','pay', dueLine(ev)); pay.appendChild(el('span',null,'Send ' + total + ' via Zelle to ' + ZELLE + '.')); box.appendChild(pay); }
-  var done = el('button','btn primary','Done'); done.type='button'; done.style.marginTop='10px'; done.onclick=closeModal; box.appendChild(done);
+  box.appendChild(el('div','kick',"You're in"));
+  box.appendChild(el('h3',null,'Welcome, ' + (name||'friend')));
+  box.appendChild(el('p','who', ev.name + ' · ' + (role==='judge'?'Judge':(ev.team?'Team':'Chef'))));
+  var hasPay = total && total!=='$0';
+  if(hasPay){
+    var pc = el('div','pcard');
+    pc.appendChild(row('Amount due', total, 'amt'));
+    pc.appendChild(row('Pay by', fmtDue(ev), 'pill'));
+    var zr = el('div','r'); var zl = el('div'); zl.appendChild(el('div','k','Send with Zelle to')); zl.appendChild(el('div','num',ZELLE)); zr.appendChild(zl);
+    var cp = el('button','cpy','Copy number'); cp.type='button';
+    cp.onclick=function(){ try{ navigator.clipboard.writeText(ZELLE); cp.textContent='Copied'; setTimeout(function(){cp.textContent='Copy number';},1800);}catch(e){} };
+    zr.appendChild(cp); pc.appendChild(zr);
+    pc.appendChild(el('div','memo','Put your name in the Zelle memo so we can match your payment.'));
+    box.appendChild(pc);
+  }
+  var sm = el('div','pcard sm'); sm.style.padding='8px 0';
+  var pref = (payload.prefs||[]).filter(Boolean);
+  if(role==='chef' && pref.length) sm.appendChild(row('Match preference', pref.map(function(p,i){ var g=ev.prefs[i]; return (g && g.options.length && p.indexOf('·')<0 && g.label.indexOf('Preferred')<0 ? g.label+' · ' : '') + p; }).join(', ')));
+  if(role==='judge') sm.appendChild(row('Your sessions', (payload.sessions||[]).join(' · ')));
+  else sm.appendChild(row('Event days', ev.dates.map(function(d){return d[0]+(/Finals/.test(d[1])?' (finals)':'');}).join(' and ')));
+  box.appendChild(sm);
+  var cal = el('button','btn primary','Add to calendar'); cal.type='button'; cal.style.cssText='width:100%;margin-top:16px';
+  cal.onclick=function(){ downloadCal(ev, role, payload, total); };
+  box.appendChild(cal);
+  box.appendChild(el('div','save','Adds your event days' + (hasPay?' and payment deadline.':'.')));
+  var ft = el('div','foot'); ft.appendChild(document.createTextNode('Take a screenshot of this page for your records.')); ft.appendChild(document.createElement('br')); ft.appendChild(document.createTextNode('Questions? Contact Jason at ' + ZELLE + '.'));
+  box.appendChild(ft);
+  var done = el('button','btn ghost','Done'); done.type='button'; done.style.marginTop='14px'; done.onclick=closeModal; box.appendChild(done);
   m.appendChild(box);
 }
 
