@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chopped Doomsday | Cooking Competition Sign-Up</title>
+<meta name="description" content="Chopped Doomsday: sign up to cook or judge. Chopped 1v1, Chopped 2v2, and Excelsior 2v2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050706; --card:#0d110f; --card2:#141b17; --line:#26332c;
+    --ember:#17c653; --amber:#7dffa6; --text:#f2f6f4; --muted:#98a49e; --ok:#4ade80; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.5;
+    background-image:radial-gradient(900px 520px at 50% -8%,rgba(23,198,83,.22),transparent 70%),linear-gradient(180deg,#050706,#0a0d0c)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header.hero{padding:72px 0 40px;text-align:center;position:relative;overflow:hidden}
+  header.hero .wrap{position:relative;z-index:1}
+  .emblem{position:absolute;left:50%;top:44%;width:min(820px,135vw);transform:translate(-50%,-50%);opacity:.55;pointer-events:none;z-index:0}
+  .emblem .spin{transform-origin:300px 300px;animation:spin 140s linear infinite}
+  .emblem .spin2{transform-origin:300px 300px;animation:spin 200s linear infinite reverse}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.emblem .spin,.emblem .spin2{animation:none}}
+  .kicker{letter-spacing:.35em;text-transform:uppercase;font-size:12px;color:var(--amber);font-weight:600}
+  h1.logo{margin:6px 0 4px;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:.86;text-transform:uppercase}
+  .logo .rule{display:flex;align-items:center;justify-content:center;gap:18px}
+  .logo .rule i{height:2px;width:clamp(30px,10vw,130px);background:linear-gradient(90deg,transparent,var(--ember))}
+  .logo .rule i:last-child{background:linear-gradient(270deg,transparent,var(--ember))}
+  .logo .l1{font-size:clamp(34px,7vw,74px);letter-spacing:.38em;margin-right:-.38em;
+    background:linear-gradient(180deg,#ffffff 15%,#8a9590 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo .l2{display:block;margin-top:6px;font-size:clamp(46px,12.5vw,170px);letter-spacing:.03em;
+    background:linear-gradient(180deg,#f4fff7 0%,#7dffa6 38%,#17c653 70%,#0a5c27 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 26px rgba(23,198,83,.5)) drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+  .logo .l2::after{content:'';display:block;height:3px;margin:10px auto 0;width:min(70%,560px);background:linear-gradient(90deg,transparent,#e8efeb,transparent)}
+  .sub{max-width:560px;margin:18px auto 0;color:var(--text);font-size:19px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  .banner{margin:22px auto 0;display:none;max-width:560px;padding:10px 14px;border:1px dashed var(--amber);border-radius:10px;color:var(--amber);font-size:13px}
+  .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));padding:12px 0 70px}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column}
+  .card .tag{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);font-weight:700}
+  .card h2{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:44px;margin:4px 0 2px;line-height:1}
+  .when{color:var(--text);font-weight:600;font-size:14px;margin:0}
+  .when span{display:block;color:var(--muted);font-weight:500}
+  .blurb{color:var(--muted);font-size:14px;margin:12px 0 18px}
+  .meter{margin:0 0 14px}
+  .meter .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .meter .row b{font-weight:600}
+  .meter .row em{font-style:normal;color:var(--muted)}
+  .bar{height:8px;border-radius:99px;background:#1a231e;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--ember));transition:width .5s}
+  .bar.full i{background:#4f5b55}
+  .full-txt{color:var(--bad)!important}
+  .sessions{margin:4px 0 6px}
+  .actions{margin-top:auto;display:grid;gap:10px;padding-top:18px}
+  button{font:inherit;cursor:pointer}
+  .btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;font-size:15px;transition:transform .08s,opacity .2s}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:linear-gradient(90deg,var(--amber),var(--ember));color:#03110a}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--amber)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  footer{border-top:1px solid var(--line);padding:26px 0 50px;color:var(--muted);font-size:13px;text-align:center}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 14px;z-index:20}
+  .overlay.open{display:flex}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:26px;position:relative}
+  .modal h3{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:34px;margin:0 0 2px}
+  .modal .lead{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .x{position:absolute;right:14px;top:12px;background:none;border:0;color:var(--muted);font-size:26px;line-height:1}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+  label small{color:var(--muted);font-weight:400}
+  input[type=text],input[type=email],input[type=tel],textarea{width:100%;background:#070a08;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font:inherit}
+  input:focus,textarea:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:transparent}
+  textarea{resize:vertical;min-height:70px}
+  .opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 8px;font-weight:500;cursor:pointer}
+  .opt input{accent-color:var(--ember);width:18px;height:18px}
+  .opt .left{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+  .opt.disabled{opacity:.45;cursor:not-allowed}
+  .opt.disabled .left{color:var(--bad)}
+  .total{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;font-weight:600}
+  .total span:last-child{color:var(--amber)}
+  .how{margin:0 0 18px;padding:14px 14px 12px;border:1px solid var(--line);border-left:3px solid var(--ember);border-radius:10px;background:rgba(23,198,83,.05)}
+  .how h4{margin:0 0 6px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+  .how p{margin:0 0 10px;font-size:14px;color:var(--text)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chips small{font-size:12px;color:var(--muted);margin-right:2px}
+  .chips span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#0a0f0c;color:var(--text)}
+  .how .note{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--amber)}
+  .pref-title{font-size:13px;font-weight:600;margin:16px 0 4px}
+  .pref-intro{font-size:13px;color:var(--muted);margin:14px 0 0}
+  details.more{margin:14px 0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  details.more>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 2px;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+  details.more>summary::-webkit-details-marker{display:none}
+  details.more>summary::after{content:'+';font-size:20px;line-height:1;font-weight:500}
+  details.more[open]>summary::after{content:'\2013'}
+  .more-body{padding:2px 0 16px}
+  .more-body .blurb{margin:0 0 14px}
+  .more-body .how{margin:0}
+  details.optional{margin-top:14px}
+  details.optional>summary::-webkit-details-marker{display:none}
+  details.optional>summary{list-style:none;cursor:pointer;color:var(--amber);font-size:13px;font-weight:600;padding:4px 0}
+  .pay{margin:16px 0 4px;padding:12px 14px;border:1px solid #ff4545;border-radius:10px;background:rgba(255,69,69,.10);color:#ff5a5a;font-weight:700;text-align:left}
+  .pay span{display:block;font-weight:600;color:#ff8f8f;margin-top:3px}
+  .sale{margin:22px auto 0;max-width:640px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:center;padding:14px 18px;border-radius:14px;background:linear-gradient(90deg,#ffe14d,#ffb800);color:#1a1300;box-shadow:0 0 34px rgba(255,200,0,.28)}
+  .sale[hidden]{display:none}
+  .sale-text{text-align:left;line-height:1.25}
+  .sale-text b{display:block;font-size:17px;letter-spacing:.04em;text-transform:uppercase}
+  .sale-text span{font-size:14px;font-weight:600}
+  .clock{display:flex;gap:8px}
+  .clock div{min-width:54px;text-align:center;background:#1a1300;color:#ffe14d;border-radius:10px;padding:6px 6px 5px}
+  .clock b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .clock small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#d9b83a}
+  .was{color:var(--muted);font-weight:500;margin-right:2px}
+  .now{color:#ffd60a;font-weight:800}
+  .save{font-size:12px;color:var(--amber);margin:0 0 12px}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .err{color:var(--bad);font-size:14px;margin:14px 0 0;min-height:1px}
+  .ok-box{text-align:center;padding:14px 0 6px}
+  .ok-box .check{width:56px;height:56px;border-radius:50%;background:rgba(74,222,128,.15);color:var(--ok);display:grid;place-items:center;font-size:30px;margin:0 auto 12px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:480px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="emblem" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="#17c653">
+    <circle cx="300" cy="300" r="285" stroke-opacity=".35" stroke-width="1.5"/>
+    <circle class="spin" cx="300" cy="300" r="262" stroke-opacity=".6" stroke-width="9" stroke-dasharray="1.5 13"/>
+    <circle cx="300" cy="300" r="238" stroke-opacity=".3" stroke-width="1"/>
+    <g class="spin2" stroke-opacity=".5" stroke-width="1.5">
+      <polygon points="480,300 390,455.9 210,455.9 120,300 210,144.1 390,144.1"/>
+      <polygon points="404,360 300,420 196,360 196,240 300,180 404,240" stroke-opacity=".35"/>
+    </g>
+    <g stroke-opacity=".28" stroke-width="1">
+      <line x1="300" y1="15" x2="300" y2="110"/><line x1="300" y1="490" x2="300" y2="585"/>
+      <line x1="15" y1="300" x2="110" y2="300"/><line x1="490" y1="300" x2="585" y2="300"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <h1 class="logo" aria-label="Chopped Doomsday"><div class="rule"><i></i><span class="l1">Chopped</span><i></i></div><span class="l2">Doomsday</span></h1>
+    <p class="sub">Let’s Get Started</p>
+    <div class="sale" id="sale" hidden>
+      <div class="sale-text"><b>20% off all chef spots</b><span>Sign up before this Sunday 12/6 ends!</span></div>
+      <div class="clock" aria-label="Time left on the sale">
+        <div><b id="cdD">0</b><small>days</small></div><div><b id="cdH">00</b><small>hrs</small></div><div><b id="cdM">00</b><small>min</small></div><div><b id="cdS">00</b><small>sec</small></div>
+      </div>
+    </div>
+    <div class="banner" id="demoBanner">Preview mode: not connected to the sign-up sheet yet, so nothing is saved.</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer><div class="wrap">Spots are first come, first served. Questions? Contact Jason at <a href="tel:+18133521787" style="color:var(--amber);text-decoration:none;font-weight:600">813-352-1787</a>.</div></footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+/* ============ SETTINGS ============ */
+// Paste your Google Apps Script "Web app" URL here (see Code.gs setup). Leave '' for preview mode.
+var API_URL = 'https://script.google.com/macros/s/AKfycbxjmEBDpHoUAwiZSIX9h1MWL2zi1VyBCiwbJK2eSaNQpOO-o4jk6SdnfTKlz33-c3f7/exec';
+
+// Keep these in sync with the EVENTS block in Code.gs
+var EVENTS = [
+  {
+    key:'chopped1v1', tag:'Event 1', name:'Chopped 1v1', due:'2026-12-13',
+    prefs:[{label:'Sun 12/20',options:['Morning','Afternoon']}],
+    how:'Each mystery basket has four ingredients that must be used to make an appetizer or entrée.', judging:['Taste','Presentation','Creativity'],
+    dates:[['Sun 12/20','8am – 4pm'],['Mon 12/21','5pm – 11pm · Finals']],
+    blurb:'Head to head. One chef, one basket, no mercy. Chefs who advance to the finals must be available both days.',
+    team:false, chefCap:8, chefPrice:40, judgeExtra:5, chefTitle:'Chef spots', chefNoun:'chef',
+    judgeHint:'Free both days or just one? Pick whichever you can do. We need three judges each day.',
+    sessions:[{label:'Sun 12/20, 8am-4pm',cap:3,price:20},{label:'Mon 12/21, 5pm-11pm (finals)',cap:3,price:20}]
+  },
+  {
+    key:'chopped2v2', tag:'Event 2', name:'Chopped 2v2', due:'2026-12-22',
+    prefs:[{label:'Tue 12/29',options:['Early evening','Late evening']}],
+    how:'Each mystery basket has four ingredients that must be used to make an appetizer or entrée.', judging:['Taste','Presentation','Creativity'],
+    dates:[['Tue 12/29','5pm – 11pm'],['Wed 12/30','5pm – 11pm · Finals']],
+    blurb:'Teams of two. Six teams enter. One walks out. Teams that advance to the finals must be available both days. One person signs up for the whole team.',
+    team:true, chefCap:6, chefPrice:100, judgeExtra:5, chefTitle:'Team spots', chefNoun:'team',
+    judgeHint:'Free both days or just one? Pick whichever you can do. We need three judges each day.',
+    sessions:[{label:'Tue 12/29, 5pm-11pm',cap:3,price:20},{label:'Wed 12/30, 5pm-11pm (finals)',cap:3,price:20}]
+  },
+  {
+    key:'excelsior2v2', tag:'Event 3', name:'Excelsior 2v2', due:'2027-01-10',
+    dayNote:'On Sun 1/17 and Mon 1/18, chefs do not need to be present the entire time. Finals start at 3pm on Mon 1/18, and chefs who advance must be available.',
+    prefs:[{label:'Preferred day and time',title:'Match preference (pick one day and time)',options:['Sun 1/17 · Afternoon','Sun 1/17 · Late evening','Mon 1/18 · Morning','Mon 1/18 · Afternoon']}],
+    how:'This mode is a fast-paced line kitchen. Fill tickets sent in by the judges: sides, appetizers, entrées, and desserts.', judging:['Time','Taste','Presentation','Accuracy'],
+    dates:[['Sun 1/17','4pm – 11pm'],['Mon 1/18','8am – 3pm'],['Mon 1/18','3pm – 11pm · Finals']],
+    blurb:'The big one. Eight teams of two across two days. Teams that advance to the finals must be available both days. One person signs up for the whole team.',
+    team:true, chefCap:8, chefPrice:150, judgeExtra:20, chefTitle:'Team spots', chefNoun:'team',
+    judgeHint:'Judge as many sessions as you like. We need three judges per session.',
+    sessions:[{label:'Sun 1/17, 4pm-11pm',cap:3,price:20},{label:'Mon 1/18, 8am-3pm',cap:3,price:20},{label:'Mon 1/18, 3pm-11pm (finals)',cap:3,price:20}]
+  }
+];
+
+/* ============ STATE ============ */
+var counts = {};
+// First (priciest) slot at full price; each additional slot costs judgeExtra
+function judgeCost(ev, labels){
+  var prices = labels.map(function(l){ var x = ev.sessions.filter(function(q){ return q.label===l; })[0]; return x ? (x.price||0) : 0; })
+    .sort(function(a,b){ return b-a; });
+  var total = 0, full = 0;
+  prices.forEach(function(pr,i){ full += pr; total += i===0 ? pr : Math.min(pr, typeof ev.judgeExtra==='number' ? ev.judgeExtra : pr); });
+  return {total: total, saved: full-total, n: prices.length};
+}
+// Payment is due one week before each event's first day
+var ZELLE = '813-352-1787';
+function dueLine(ev){
+  var p = ev.due.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]);
+  var late = new Date() > new Date(+p[0], +p[1]-1, +p[2], 23, 59, 59);
+  return late ? 'Payment is due now' : 'Payment due by ' + d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+}
+function resetCounts(){
+  counts = {};
+  EVENTS.forEach(function(ev){
+    counts[ev.key] = {chef:0, sessions:{}};
+    ev.sessions.forEach(function(s){ counts[ev.key].sessions[s.label]=0; });
+  });
+}
+resetCounts();
+var loaded = false;
+var openMore = {};
+
+// Sale: 20% off chef/team spots (not judges) until the end of Sunday 12/6, Eastern time
+var SALE = {ends:'2026-12-06T23:59:59-05:00', pct:20};
+function saleOn(){ return Date.now() < Date.parse(SALE.ends); }
+function chefNow(ev){ var p = ev.chefPrice || 0; return saleOn() ? Math.round(p*(100-SALE.pct))/100 : p; }
+var lastSale = saleOn();
+function pad2(n){ return (n<10?'0':'')+n; }
+function tick(){
+  var left = Date.parse(SALE.ends) - Date.now(), on = left > 0;
+  if(on !== lastSale){ lastSale = on; render(); }
+  $('sale').hidden = !on;
+  if(on){
+    var t = Math.floor(left/1000);
+    $('cdD').textContent = Math.floor(t/86400);
+    $('cdH').textContent = pad2(Math.floor(t%86400/3600));
+    $('cdM').textContent = pad2(Math.floor(t%3600/60));
+    $('cdS').textContent = pad2(t%60);
+  }
+}
+setInterval(tick, 1000);
+
+// Settings from the Google Sheet "Settings" tab (capacities, labels, open/closed)
+function applyConfig(cfg){
+  if(!cfg) return;
+  EVENTS.forEach(function(ev){
+    var c = cfg[ev.key]; if(!c) return;
+    ev.open = c.open !== false;
+    if(typeof c.judgeExtra === 'number') ev.judgeExtra = c.judgeExtra;
+    if(c.name) ev.name = c.name;
+    if(c.chef){ ev.chefCap = c.chef.cap; ev.chefPrice = c.chef.price; ev.chefOpen = c.chef.open !== false; if(c.chef.label) ev.chefTitle = c.chef.label; }
+    if(c.sessions && c.sessions.length){
+      ev.sessions = c.sessions.map(function(x){ return {label:x.label, cap:x.cap, price:x.price, open:x.open !== false}; });
+    }
+  });
+  resetCounts();
+}
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
+
+/* ============ DATA ============ */
+function applyCounts(c){
+  if(!c) return;
+  EVENTS.forEach(function(ev){
+    if(!c[ev.key]) return;
+    counts[ev.key].chef = c[ev.key].chef || 0;
+    ev.sessions.forEach(function(s){
+      counts[ev.key].sessions[s.label] = (c[ev.key].sessions && c[ev.key].sessions[s.label]) || 0;
+    });
+  });
+}
+function loadCounts(){
+  if(!API_URL){ $('demoBanner').style.display='block'; loaded=true; render(); return Promise.resolve(); }
+  return fetch(API_URL).then(function(r){return r.json();}).then(function(j){
+    if(j){ applyConfig(j.config); if(j.counts) applyCounts(j.counts); }
+  }).catch(function(){}).then(function(){ loaded=true; render(); });
+}
+
+/* ============ RENDER CARDS ============ */
+function meter(label, taken, cap, closed){
+  var left = Math.max(cap - taken, 0), full = left === 0;
+  var box = el('div','meter');
+  var row = el('div','row');
+  var lb = el('b'); if(label && label.nodeType) lb.appendChild(label); else lb.textContent = label; row.appendChild(lb);
+  var r = el('em', (full||closed) ? 'full-txt' : null, !loaded ? '…' : (closed ? 'Closed' : (full ? 'Full' : left + ' of ' + cap + ' left')));
+  row.appendChild(r);
+  var bar = el('div','bar'+((full||closed)?' full':''));
+  var i = el('i'); i.style.width = (loaded ? Math.min(taken/cap,1)*100 : 0) + '%';
+  bar.appendChild(i);
+  box.appendChild(row); box.appendChild(bar);
+  return box;
+}
+function render(){
+  var grid = $('grid'); grid.textContent='';
+  EVENTS.forEach(function(ev){
+    var c = counts[ev.key];
+    var card = el('section','card');
+    card.appendChild(el('div','tag',ev.tag));
+    card.appendChild(el('h2',null,ev.name));
+    var when = el('p','when');
+    ev.dates.forEach(function(d){ var s=el('span',null,d[0]+' · '+d[1]); when.appendChild(s); });
+    card.appendChild(when);
+    var more = document.createElement('details'); more.className = 'more';
+    more.open = !!openMore[ev.key];
+    more.addEventListener('toggle', function(){ openMore[ev.key] = more.open; });
+    var sm = document.createElement('summary'); sm.textContent = 'Round details'; more.appendChild(sm);
+    var body = el('div','more-body');
+    body.appendChild(el('p','blurb',ev.blurb));
+    if(ev.how){
+      var how = el('div','how');
+      how.appendChild(el('p',null,ev.how));
+      var chips = el('div','chips'); chips.appendChild(el('small',null,'Judged on'));
+      (ev.judging||[]).forEach(function(j){ chips.appendChild(el('span',null,j)); });
+      how.appendChild(chips);
+      how.appendChild(el('p','note', (ev.dayNote || ('On ' + ev.dates[0][0] + ', chefs do not need to be present the entire time.')) + ' Choose your match preference when you sign up.'));
+      body.appendChild(how);
+    }
+    more.appendChild(body);
+    card.appendChild(more);
+
+    var evClosed = ev.open === false;
+    var chefClosed = evClosed || ev.chefOpen === false;
+    var chefLabel = document.createElement('span');
+    chefLabel.appendChild(document.createTextNode(ev.chefTitle));
+    if(ev.chefPrice){
+      chefLabel.appendChild(document.createTextNode(' · '));
+      if(saleOn()){
+        chefLabel.appendChild(el('s','was','$' + ev.chefPrice));
+        chefLabel.appendChild(document.createTextNode(' '));
+        chefLabel.appendChild(el('span','now','$' + chefNow(ev)));
+      } else { chefLabel.appendChild(document.createTextNode('$' + ev.chefPrice)); }
+      chefLabel.appendChild(document.createTextNode(ev.team ? ' per team' : ' per chef'));
+    }
+    card.appendChild(meter(chefLabel, c.chef, ev.chefCap, chefClosed));
+    var sess = el('div','sessions');
+    var prices = ev.sessions.map(function(x){ return x.price; });
+    var samePrice = prices.every(function(x){ return x === prices[0]; }) && prices[0];
+    sess.appendChild(el('div','kicker','Judges needed' + (samePrice ? ' · $' + prices[0] + ' per slot' : '')));
+    sess.lastChild.style.cssText='font-size:11px;letter-spacing:.2em;margin:16px 0 10px';
+    if(typeof ev.judgeExtra === 'number' && ev.sessions.length > 1 && ev.judgeExtra < (ev.sessions[0].price||0)){ var sv = el('div','save','Judge more than one slot? Each extra slot is just $' + ev.judgeExtra + '.'); sess.appendChild(sv); sess.lastChild.previousSibling.style.marginBottom='4px'; }
+    ev.sessions.forEach(function(s){ sess.appendChild(meter(s.label + (!samePrice && s.price ? ' · $' + s.price : ''), c.sessions[s.label], s.cap, evClosed || s.open === false)); });
+    card.appendChild(sess);
+
+    var act = el('div','actions');
+    var chefFull = c.chef >= ev.chefCap;
+    var b1 = el('button','btn primary', chefClosed ? 'Sign-ups closed' : (chefFull ? (ev.team?'Teams are full':'Chef spots are full') : (ev.team?'Sign up your team':'Sign up to cook')));
+    b1.disabled = chefFull || chefClosed || !loaded;
+    b1.onclick = function(){ openModal(ev,'chef'); };
+    var allClosed = ev.sessions.every(function(s){ return evClosed || s.open === false; });
+    var allFull = ev.sessions.every(function(s){ return evClosed || s.open === false || c.sessions[s.label] >= s.cap; });
+    var b2 = el('button','btn ghost', allClosed ? 'Sign-ups closed' : (allFull ? 'Judge spots are full' : 'Sign up to judge'));
+    b2.disabled = allFull || !loaded;
+    b2.onclick = function(){ openModal(ev,'judge'); };
+    act.appendChild(b1); act.appendChild(b2);
+    card.appendChild(act);
+    grid.appendChild(card);
+  });
+}
+
+/* ============ MODAL ============ */
+function field(labelText, name, type, required, hint){
+  var wrap = document.createElement('div');
+  var l = document.createElement('label');
+  l.textContent = labelText + ' ';
+  if(hint){ var s=document.createElement('small'); s.textContent=hint; l.appendChild(s); }
+  var inp = document.createElement(type==='textarea'?'textarea':'input');
+  if(type!=='textarea') inp.type = type;
+  inp.name = name; if(required) inp.required = true;
+  if(type==='email') inp.autocomplete='email';
+  if(type==='tel') inp.autocomplete='tel';
+  wrap.appendChild(l); wrap.appendChild(inp);
+  return wrap;
+}
+function closeModal(){ $('overlay').classList.remove('open'); document.body.style.overflow=''; }
+function openModal(ev, role){
+  var m = $('modal'); m.textContent='';
+  var x = el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Close'); x.onclick=closeModal; m.appendChild(x);
+
+  var title = role==='judge' ? 'Judge: ' + ev.name : (ev.team ? 'Team sign-up: ' : 'Chef sign-up: ') + ev.name;
+  m.appendChild(el('h3',null,title));
+  m.appendChild(el('p','lead', role==='judge' ? ev.judgeHint : (ev.team ? 'You and your partner both compete. Fill this out once for the team.' : 'One sign-up per chef.')));
+
+  var form = document.createElement('form'); form.noValidate = false;
+  form.appendChild(field(role==='chef'&&ev.team?'Your full name':'Full name','name','text',true));
+  var two = el('div','two');
+  two.appendChild(field('Email','email','email',true));
+  two.appendChild(field('Phone','phone','tel',true));
+  form.appendChild(two);
+  var optional = document.createElement('details'); optional.className = 'optional';
+  var osum = document.createElement('summary'); osum.textContent = '+ Add optional details'; optional.appendChild(osum);
+
+  if(role==='chef' && ev.team){
+    form.appendChild(field("Partner's full name",'partnerName','text',true));
+    form.appendChild(field("Partner's email",'partnerEmail','email',true));
+    optional.appendChild(field('Team name','teamName','text',false));
+    optional.appendChild(field("Partner's phone",'partnerPhone','tel',false));
+  }
+  if(role==='judge'){
+    var lab = el('label',null,'Which sessions can you judge?'); form.appendChild(lab);
+    ev.sessions.forEach(function(s){
+      var taken = counts[ev.key].sessions[s.label], left = s.cap - taken, isClosed = ev.open===false || s.open===false, full = left<=0 || isClosed;
+      var o = el('label','opt'+(full?' disabled':'')); o.style.margin='0 0 8px';
+      var cb = document.createElement('input'); cb.type='checkbox'; cb.name='session'; cb.value=s.label; cb.disabled=full;
+      o.appendChild(cb); o.appendChild(el('span',null,s.label));
+      o.appendChild(el('span','left', isClosed?'Closed':(full?'Full':left+' spot'+(left===1?'':'s')+' left')));
+      form.appendChild(o);
+    });
+  }
+  if(role==='chef' && ev.prefs){
+    form.appendChild(el('p','pref-intro', (ev.dayNote || ('On ' + ev.dates[0][0] + ', chefs do not need to be present the entire time.')) + ' When would you like your match?'));
+    ev.prefs.forEach(function(g,gi){
+      form.appendChild(el('div','pref-title', g.title || ('Match preference · ' + g.label)));
+      g.options.forEach(function(opt){
+        var o = el('label','opt'); o.style.margin='0 0 8px';
+        var r = document.createElement('input'); r.type='radio'; r.name='pref'+gi; r.value=opt; r.required=true;
+        o.appendChild(r); o.appendChild(el('span',null,opt)); form.appendChild(o);
+      });
+    });
+  }
+  if(role==='chef'){
+    var ack = el('label','opt'); ack.style.marginTop='14px';
+    var ackCb = document.createElement('input'); ackCb.type='checkbox'; ackCb.name='ack'; ackCb.required=true;
+    ack.appendChild(ackCb);
+    ack.appendChild(el('span',null, ev.team ? 'We understand that if we advance to the finals, we must be available both days.' : 'I understand that if I advance to the finals, I must be available both days.'));
+    form.appendChild(ack);
+  }
+  optional.appendChild(field(role==='judge'?'Food allergies or anything else we should know?':'Experience, allergies, or anything else we should know?','notes','textarea',false));
+  form.appendChild(optional);
+
+  var hp = el('div','hp'); var hpi=document.createElement('input'); hpi.type='text'; hpi.name='website'; hpi.tabIndex=-1; hpi.autocomplete='off'; hpi.setAttribute('aria-hidden','true'); hp.appendChild(hpi); form.appendChild(hp);
+
+  var hasPrice = role==='chef' ? ev.chefPrice : ev.sessions.some(function(x){ return x.price; });
+  var total = el('div','total'), tl = el('span',null,''), tv = el('span',null,'');
+  total.appendChild(tl); total.appendChild(tv);
+  function updTotal(){
+    var amt = 0, n = 0, saved = 0;
+    if(role==='chef'){ amt = chefNow(ev); }
+    else {
+      var labels = []; form.querySelectorAll('input[name=session]:checked').forEach(function(cb){ labels.push(cb.value); });
+      var jc = judgeCost(ev, labels); amt = jc.total; n = jc.n; saved = jc.saved;
+    }
+    tv.textContent = '$' + amt;
+    tl.textContent = role==='judge' ? 'Total (' + n + ' slot' + (n===1?'':'s') + (saved>0 ? ' · $' + saved + ' off' : '') + ')' : (ev.team ? 'Total for your team' : 'Total') + (saleOn() ? ' (' + SALE.pct + '% off)' : '');
+  }
+  if(hasPrice){ form.addEventListener('change', updTotal); updTotal(); form.appendChild(total); }
+  var err = el('div','err'); err.setAttribute('role','alert'); form.appendChild(err);
+  var submit = el('button','btn primary','Lock in my spot'); submit.type='submit'; submit.style.cssText='width:100%;margin-top:16px';
+  form.appendChild(submit);
+
+  form.onsubmit = function(e){
+    e.preventDefault(); err.textContent='';
+    var fd = new FormData(form);
+    var payload = {event:ev.key, role:role, name:fd.get('name'), email:fd.get('email'), phone:fd.get('phone'),
+      notes:fd.get('notes'), website:fd.get('website')};
+    if(role==='chef' && ev.prefs){ payload.prefs = ev.prefs.map(function(g,gi){ return fd.get('pref'+gi); }); }
+    if(role==='chef' && ev.team){
+      payload.teamName=fd.get('teamName'); payload.partnerName=fd.get('partnerName');
+      payload.partnerEmail=fd.get('partnerEmail'); payload.partnerPhone=fd.get('partnerPhone');
+    }
+    if(role==='judge'){
+      payload.sessions = fd.getAll('session');
+      if(!payload.sessions.length){ err.textContent='Please pick at least one day or session.'; return; }
+    }
+    submit.disabled=true; submit.textContent='Saving…';
+    send(payload).then(function(res){
+      if(res.config) applyConfig(res.config);
+      if(res.counts) applyCounts(res.counts);
+      render();
+      if(res.ok){ showSuccess(ev, role, String(payload.name||''), (res.amount != null ? '$' + res.amount : (hasPrice ? tv.textContent : ''))); }
+      else { err.textContent = res.error || 'Something went wrong.'; submit.disabled=false; submit.textContent='Lock in my spot'; if(res.counts) openModal(ev, role); }
+    });
+  };
+  m.appendChild(form);
+  $('overlay').classList.add('open'); document.body.style.overflow='hidden';
+  var first = form.querySelector('input'); if(first) first.focus();
+}
+function send(payload){
+  if(!API_URL){ // preview mode: pretend to save, update counts locally
+    var c = counts[payload.event];
+    if(payload.role==='chef') c.chef++; else payload.sessions.forEach(function(s){ c.sessions[s]++; });
+    return Promise.resolve({ok:true});
+  }
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
+    .then(function(r){return r.json();})
+    .catch(function(){ return {ok:false,error:'Could not reach the sign-up service. Please try again.'}; });
+}
+function showSuccess(ev, role, name, total){
+  var m=$('modal'); m.textContent='';
+  var x = el('button','x','×'); x.type='button'; x.onclick=closeModal; m.appendChild(x);
+  var box = el('div','ok-box');
+  box.appendChild(el('div','check','✓'));
+  box.appendChild(el('h3',null,"You're in!"));
+  var p = el('p','lead', (name? name.split(' ')[0] + ', you' : 'You') + ' are signed up for ' + ev.name + (role==='judge'?' as a judge':(ev.team?' as a team':' as a chef')) + '. ' + (total && total!=='$0' ? 'Total: ' + total + '. ' : '') + 'A confirmation email is on its way.');
+  box.appendChild(p);
+  if(total && total!=='$0'){ var pay = el('div','pay', dueLine(ev)); pay.appendChild(el('span',null,'Send ' + total + ' via Zelle to ' + ZELLE + '.')); box.appendChild(pay); }
+  var done = el('button','btn primary','Done'); done.type='button'; done.style.marginTop='10px'; done.onclick=closeModal; box.appendChild(done);
+  m.appendChild(box);
+}
+
+$('overlay').addEventListener('mousedown',function(e){ if(e.target===this) closeModal(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+
+render();
+tick();
+loadCounts();
+</script>
+</body>
+</html>
