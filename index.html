@@ -188,8 +188,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxjmEBDpHoUAwiZSIX9h1MWL2
 // Keep these in sync with the EVENTS block in Code.gs
 var EVENTS = [
   {
-    key:'chopped1v1', tag:'Event 1', name:'Chopped 1v1', due:'2026-12-13',
-    prefs:[{label:'Sun 12/20',options:['Morning','Afternoon']}],
+    key:'chopped1v1', noNote:true, tag:'Event 1', name:'Chopped 1v1', due:'2026-12-13',
+    prefs:[],
     how:'Each mystery basket has four ingredients that must be used to make an appetizer or entrée.', judging:['Taste','Presentation','Creativity'],
     dates:[['Sun 12/20','8am – 4pm']],
     blurb:'Head to head. One chef, one basket, no mercy.',
@@ -341,7 +341,7 @@ function render(){
       var chips = el('div','chips'); chips.appendChild(el('small',null,'Judged on'));
       (ev.judging||[]).forEach(function(j){ chips.appendChild(el('span',null,j)); });
       how.appendChild(chips);
-      how.appendChild(el('p','note', (ev.dayNote || ('On ' + ev.dates[0][0] + ', chefs do not need to be present the entire time.')) + ' Choose your match preference when you sign up.'));
+      if(!ev.noNote) how.appendChild(el('p','note', (ev.dayNote || ('On ' + ev.dates[0][0] + ', chefs do not need to be present the entire time.')) + (ev.prefs && ev.prefs.length ? ' Choose your match preference when you sign up.' : '')));
       body.appendChild(how);
     }
     more.appendChild(body);
@@ -435,7 +435,7 @@ function openModal(ev, role){
       form.appendChild(o);
     });
   }
-  if(role==='chef' && ev.prefs){
+  if(role==='chef' && ev.prefs && ev.prefs.length){
     form.appendChild(el('p','pref-intro', (ev.dayNote || ('On ' + ev.dates[0][0] + ', chefs do not need to be present the entire time.')) + ' When would you like your match?'));
     ev.prefs.forEach(function(g,gi){
       form.appendChild(el('div','pref-title', g.title || ('Match preference · ' + g.label)));
@@ -481,7 +481,7 @@ function openModal(ev, role){
     var fd = new FormData(form);
     var payload = {event:ev.key, role:role, name:fd.get('name'), email:fd.get('email'), phone:fd.get('phone'),
       notes:fd.get('notes'), website:fd.get('website')};
-    if(role==='chef' && ev.prefs){ payload.prefs = ev.prefs.map(function(g,gi){ return fd.get('pref'+gi); }); }
+    if(role==='chef' && ev.prefs && ev.prefs.length){ payload.prefs = ev.prefs.map(function(g,gi){ return fd.get('pref'+gi); }); }
     if(role==='chef' && ev.team){
       payload.teamName=fd.get('teamName'); payload.partnerName=fd.get('partnerName');
       payload.partnerEmail=fd.get('partnerEmail'); payload.partnerPhone=fd.get('partnerPhone');
