@@ -191,11 +191,11 @@ var EVENTS = [
     key:'chopped1v1', tag:'Event 1', name:'Chopped 1v1', due:'2026-12-13',
     prefs:[{label:'Sun 12/20',options:['Morning','Afternoon']}],
     how:'Each mystery basket has four ingredients that must be used to make an appetizer or entrée.', judging:['Taste','Presentation','Creativity'],
-    dates:[['Sun 12/20','8am – 4pm'],['Mon 12/21','5pm – 11pm · Finals']],
-    blurb:'Head to head. One chef, one basket, no mercy. Chefs who advance to the finals must be available both days.',
+    dates:[['Sun 12/20','8am – 4pm']],
+    blurb:'Head to head. One chef, one basket, no mercy.',
     team:false, chefCap:8, chefPrice:40, judgeExtra:5, chefTitle:'Chef spots', chefNoun:'chef',
-    judgeHint:'Free both days or just one? Pick whichever you can do. We need three judges each day.',
-    sessions:[{label:'Sun 12/20, 8am-4pm',cap:3,price:20},{label:'Mon 12/21, 5pm-11pm (finals)',cap:3,price:20}]
+    judgeHint:'We need three judges for the day.',
+    sessions:[{label:'Sun 12/20, 8am-4pm',cap:3,price:20}]
   },
   {
     key:'chopped2v2', tag:'Event 2', name:'Chopped 2v2', due:'2026-12-22',
@@ -446,7 +446,7 @@ function openModal(ev, role){
       });
     });
   }
-  if(role==='chef'){
+  if(role==='chef' && ev.dates.some(function(d){ return /Finals/.test(d[1]); })){
     var ack = el('label','opt'); ack.style.marginTop='14px';
     var ackCb = document.createElement('input'); ackCb.type='checkbox'; ackCb.name='ack'; ackCb.required=true;
     ack.appendChild(ackCb);
@@ -535,7 +535,7 @@ function downloadCal(ev, role, payload, total){
   var slots = role==='judge' ? (payload.sessions||[]) : ev.dates.map(function(d){ return d[0]+', '+d[1]; });
   slots.forEach(function(sl){
     var p = parseSlot(sl.replace(/\s*[·]\s*Finals/i,' (finals)')); if(!p) return;
-    add('Chopped Doomsday: '+ev.name+(role==='judge'?' (judge)':''), ['DTSTART:'+p.s,'DTEND:'+p.e,'DESCRIPTION:'+sl+(role==='chef'?'. Chefs who advance to the finals must be available both days.':'')]);
+    add('Chopped Doomsday: '+ev.name+(role==='judge'?' (judge)':''), ['DTSTART:'+p.s,'DTEND:'+p.e,'DESCRIPTION:'+sl+(role==='chef' && ev.dates.some(function(d){ return /Finals/.test(d[1]); })?'. Chefs who advance to the finals must be available both days.':'')]);
   });
   if(total && total!=='$0'){
     var dp = ev.due.split('-'); var ds = dp.join(''); var nx = new Date(+dp[0], +dp[1]-1, +dp[2]+1);
