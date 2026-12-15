@@ -313,7 +313,7 @@ function meter(label, taken, cap, closed){
   var box = el('div','meter');
   var row = el('div','row');
   var lb = el('b'); if(label && label.nodeType) lb.appendChild(label); else lb.textContent = label; row.appendChild(lb);
-  var r = el('em', (full||closed) ? 'full-txt' : null, !loaded ? '…' : (closed ? 'Closed' : (full ? 'Full' : left + ' of ' + cap + ' left')));
+  var r = el('em', (full||closed) ? 'full-txt' : null, !loaded ? '…' : (closed ? 'Closed' : (full ? 'Full · waitlist open' : left + ' of ' + cap + ' left')));
   row.appendChild(r);
   var bar = el('div','bar'+((full||closed)?' full':''));
   var i = el('i'); i.style.width = (loaded ? Math.min(taken/cap,1)*100 : 0) + '%';
@@ -374,13 +374,15 @@ function render(){
 
     var act = el('div','actions');
     var chefFull = c.chef >= ev.chefCap;
-    var b1 = el('button','btn primary', chefClosed ? 'Sign-ups closed' : (chefFull ? (ev.team?'Teams are full':'Chef spots are full') : (ev.team?'Sign up your team':'Sign up to cook')));
-    b1.disabled = chefFull || chefClosed || !loaded;
+    var b1 = el('button','btn primary', chefClosed ? 'Sign-ups closed' : (chefFull ? 'Join the waitlist' : (ev.team?'Sign up your team':'Sign up to cook')));
+    b1.disabled = chefClosed || !loaded;
     b1.onclick = function(){ openModal(ev,'chef'); };
     var allClosed = ev.sessions.every(function(s){ return evClosed || s.open === false; });
     var allFull = ev.sessions.every(function(s){ return evClosed || s.open === false || c.sessions[s.label] >= s.cap; });
-    var b2 = el('button','btn ghost', allClosed ? 'Sign-ups closed' : (allFull ? 'Judge spots are full' : 'Sign up to judge'));
-    b2.disabled = allFull || !loaded;
+    var anyOpen = ev.sessions.some(function(s){ return !(evClosed || s.open === false) && c.sessions[s.label] < s.cap; });
+    var anyWait = ev.sessions.some(function(s){ return !(evClosed || s.open === false) && c.sessions[s.label] >= s.cap; });
+    var b2 = el('button','btn ghost', anyOpen ? 'Sign up to judge' : (anyWait ? 'Join the judge waitlist' : 'Sign-ups closed'));
+    b2.disabled = (!anyOpen && !anyWait) || !loaded;
     b2.onclick = function(){ openModal(ev,'judge'); };
     act.appendChild(b1); act.appendChild(b2);
     card.appendChild(act);
@@ -407,9 +409,10 @@ function openModal(ev, role){
   var m = $('modal'); m.textContent='';
   var x = el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Close'); x.onclick=closeModal; m.appendChild(x);
 
-  var title = role==='judge' ? 'Judge: ' + ev.name : (ev.team ? 'Team sign-up: ' : 'Chef sign-up: ') + ev.name;
+  var chefWait = role==='chef' && counts[ev.key].chef >= ev.chefCap;
+  var title = role==='judge' ? 'Judge: ' + ev.name : (chefWait ? 'Waitlist: ' : (ev.team ? 'Team sign-up: ' : 'Chef sign-up: ')) + ev.name;
   m.appendChild(el('h3',null,title));
-  m.appendChild(el('p','lead', role==='judge' ? ev.judgeHint : (ev.team ? 'You and your partner both compete. Fill this out once for the team.' : 'One sign-up per chef.')));
+  m.appendChild(el('p','lead', chefWait ? 'All ' + (ev.team ? 'team' : 'chef') + ' spots are full right now. Join the waitlist and Jason will contact you if a spot opens. No payment is due unless you are offered a spot.' : (role==='judge' ? ev.judgeHint + ' Full sessions let you join the waitlist.' : (ev.team ? 'You and your partner both compete. Fill this out once for the team.' : 'One sign-up per chef.'))));
 
   var form = document.createElement('form'); form.noValidate = false;
   form.appendChild(field(role==='chef'&&ev.team?'Your full name':'Full name','name','text',true));
@@ -429,11 +432,11 @@ function openModal(ev, role){
   if(role==='judge'){
     var lab = el('label',null,'Which sessions can you judge?'); form.appendChild(lab);
     ev.sessions.forEach(function(s){
-      var taken = counts[ev.key].sessions[s.label], left = s.cap - taken, isClosed = ev.open===false || s.open===false, full = left<=0 || isClosed;
-      var o = el('label','opt'+(full?' disabled':'')); o.style.margin='0 0 8px';
-      var cb = document.createElement('input'); cb.type='checkbox'; cb.name='session'; cb.value=s.label; cb.disabled=full;
+      var taken = counts[ev.key].sessions[s.label], left = s.cap - taken, isClosed = ev.open===false || s.open===false, isFull = left<=0;
+      var o = el('label','opt'+(isClosed?' disabled':'')); o.style.margin='0 0 8px';
+      var cb = document.createElement('input'); cb.type='checkbox'; cb.name='session'; cb.value=s.label; cb.disabled=isClosed; cb.dataset.full = isFull ? '1' : '';
       o.appendChild(cb); o.appendChild(el('span',null,s.label));
-      o.appendChild(el('span','left', isClosed?'Closed':(full?'Full':left+' spot'+(left===1?'':'s')+' left')));
+      o.appendChild(el('span','left', isClosed?'Closed':(isFull?'Full · join waitlist':left+' spot'+(left===1?'':'s')+' left')));
       form.appendChild(o);
     });
   }
@@ -460,23 +463,45 @@ function openModal(ev, role){
 
   var hp = el('div','hp'); var hpi=document.createElement('input'); hpi.type='text'; hpi.name='website'; hpi.tabIndex=-1; hpi.autocomplete='off'; hpi.setAttribute('aria-hidden','true'); hp.appendChild(hpi); form.appendChild(hp);
 
-  var hasPrice = role==='chef' ? ev.chefPrice : ev.sessions.some(function(x){ return x.price; });
+  var hasPrice = chefWait ? false : (role==='chef' ? ev.chefPrice : ev.sessions.some(function(x){ return x.price; }));
   var total = el('div','total'), tl = el('span',null,''), tv = el('span',null,'');
   total.appendChild(tl); total.appendChild(tv);
   function updTotal(){
     var amt = 0, n = 0, saved = 0;
     if(role==='chef'){ amt = chefNow(ev); }
     else {
-      var labels = []; form.querySelectorAll('input[name=session]:checked').forEach(function(cb){ labels.push(cb.value); });
+      var labels = []; form.querySelectorAll('input[name=session]:checked').forEach(function(cb){ if(!cb.dataset.full) labels.push(cb.value); });
       var jc = judgeCost(ev, labels); amt = jc.total; n = jc.n; saved = jc.saved;
     }
     tv.textContent = '$' + amt;
     tl.textContent = role==='judge' ? 'Total (' + n + ' slot' + (n===1?'':'s') + (saved>0 ? ' · $' + saved + ' off' : '') + ')' : (ev.team ? 'Total for your team' : 'Total') + (saleOn() ? ' (' + SALE.pct + '% off)' : '');
   }
-  if(hasPrice){ form.addEventListener('change', updTotal); updTotal(); form.appendChild(total); }
+  var waitNote = el('p','pref-intro',''); waitNote.style.display='none';
+  function selState(){
+    var o=0,w=0; form.querySelectorAll('input[name=session]:checked').forEach(function(cb){ if(cb.dataset.full) w++; else o++; });
+    return {o:o,w:w};
+  }
+  function submitLabel(){
+    if(chefWait) return 'Join the waitlist';
+    if(role==='judge'){ var st=selState(); if(st.w && !st.o) return 'Join the waitlist'; if(st.w && st.o) return 'Sign up and join the waitlist'; }
+    return 'Lock in my spot';
+  }
+  if(hasPrice){ form.appendChild(total); }
+  form.appendChild(waitNote);
+  function refresh(){
+    if(hasPrice) updTotal();
+    if(role==='judge'){
+      var st = selState();
+      total.style.display = (st.w && !st.o) ? 'none' : '';
+      waitNote.style.display = st.w ? '' : 'none';
+      waitNote.textContent = st.o ? 'Full sessions go on the waitlist. You only pay for the sessions you get a spot in.' : 'No payment is due unless you are offered a spot.';
+    }
+    submit.textContent = submitLabel();
+  }
   var err = el('div','err'); err.setAttribute('role','alert'); form.appendChild(err);
   var submit = el('button','btn primary','Lock in my spot'); submit.type='submit'; submit.style.cssText='width:100%;margin-top:16px';
   form.appendChild(submit);
+  form.addEventListener('change', refresh); refresh();
 
   form.onsubmit = function(e){
     e.preventDefault(); err.textContent='';
@@ -497,8 +522,8 @@ function openModal(ev, role){
       if(res.config) applyConfig(res.config);
       if(res.counts) applyCounts(res.counts);
       render();
-      if(res.ok){ showSuccess(ev, role, String(payload.name||''), payload, (res.amount != null ? '$' + res.amount : (hasPrice ? tv.textContent : ''))); }
-      else { err.textContent = res.error || 'Something went wrong.'; submit.disabled=false; submit.textContent='Lock in my spot'; if(res.counts) openModal(ev, role); }
+      if(res.ok){ showSuccess(ev, role, String(payload.name||''), payload, (res.amount != null ? '$' + res.amount : (hasPrice ? tv.textContent : '')), res); }
+      else { err.textContent = res.error || 'Something went wrong.'; submit.disabled=false; submit.textContent=submitLabel(); if(res.counts) openModal(ev, role); }
     });
   };
   m.appendChild(form);
@@ -550,7 +575,29 @@ function downloadCal(ev, role, payload, total){
   document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); },500);
 }
 function row(k,v,cls){ var r=el('div','r'); r.appendChild(el('span','k',k)); r.appendChild(el('span',cls||null,v)); return r; }
-function showSuccess(ev, role, name, payload, total){
+function showWaitlisted(ev, role, name, waitLabels){
+  var m=$('modal'); m.textContent='';
+  var x = el('button','x','×'); x.type='button'; x.onclick=closeModal; m.appendChild(x);
+  var box = el('div','okc');
+  box.appendChild(el('div','check','✓'));
+  box.appendChild(el('div','kick','Waitlist'));
+  box.appendChild(el('h3',null,"You're on the waitlist"));
+  box.appendChild(el('p','who', ev.name + ' · ' + (role==='judge'?'Judge':(ev.team?'Team':'Chef'))));
+  var c = el('div','pcard sm'); c.style.padding='12px 16px'; c.style.fontSize='14px';
+  if(waitLabels && waitLabels.length){ c.appendChild(el('div','k','Waitlisted for')); waitLabels.forEach(function(l){ c.appendChild(el('div',null,l)); }); c.appendChild(el('div','k','')); }
+  c.appendChild(el('div','k','Everything is full right now. If a spot opens, Jason will contact you using the phone number and email you gave. No payment is due unless you are offered a spot.'));
+  box.appendChild(c);
+  var ft = el('div','foot'); ft.appendChild(document.createTextNode('Take a screenshot of this page for your records.')); ft.appendChild(document.createElement('br')); ft.appendChild(document.createTextNode('Questions? Contact Jason at ' + ZELLE + '.'));
+  box.appendChild(ft);
+  var done = el('button','btn ghost','Done'); done.type='button'; done.style.marginTop='14px'; done.onclick=closeModal; box.appendChild(done);
+  m.appendChild(box);
+}
+function showSuccess(ev, role, name, payload, total, res){
+  res = res || {};
+  var waitList = role==='chef' ? (res.waitlisted ? ['x'] : []) : (res.waitlisted || []);
+  if(role==='chef' && res.waitlisted){ return showWaitlisted(ev, role, name, []); }
+  if(role==='judge' && waitList.length && !(res.signedUp||[]).length){ return showWaitlisted(ev, role, name, waitList); }
+  if(role==='judge' && res.signedUp){ payload = Object.assign({}, payload, {sessions: res.signedUp}); }
   var m=$('modal'); m.textContent='';
   var x = el('button','x','×'); x.type='button'; x.onclick=closeModal; m.appendChild(x);
   var box = el('div','okc');
@@ -571,6 +618,7 @@ function showSuccess(ev, role, name, payload, total){
     box.appendChild(pc);
   }
   var sm = el('div','pcard sm'); sm.style.padding='8px 0';
+  if(role==='judge' && waitList.length) sm.appendChild(row('On the waitlist', waitList.join(' · ')));
   var pref = (payload.prefs||[]).filter(Boolean);
   if(role==='chef' && pref.length) sm.appendChild(row('Match preference', pref.map(function(p,i){ var g=ev.prefs[i]; return (g && g.options.length && p.indexOf('·')<0 && g.label.indexOf('Preferred')<0 ? g.label+' · ' : '') + p; }).join(', ')));
   if(role==='judge') sm.appendChild(row('Your sessions', (payload.sessions||[]).join(' · ')));
