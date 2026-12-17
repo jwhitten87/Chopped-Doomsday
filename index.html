@@ -135,6 +135,11 @@
   .pcard.sm .r span:last-child{text-align:right}
   .cpy{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
   .cpy:hover{border-color:var(--amber)}
+  .wv{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card2);font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 14px}
+  .wv h4{margin:12px 0 4px;font-size:13px;color:var(--text)}
+  .wv h4:first-child{margin-top:0}
+  .wv p{margin:0 0 6px}
+  .wv ul{margin:0 0 6px;padding-left:18px}
   .okc .foot{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
   .ok-box{text-align:center;padding:14px 0 6px}
   .ok-box .check{width:56px;height:56px;border-radius:50%;background:rgba(74,222,128,.15);color:var(--ok);display:grid;place-items:center;font-size:30px;margin:0 auto 12px}
@@ -176,7 +181,7 @@
   <div class="grid" id="grid"></div>
 </main>
 
-<footer><div class="wrap">Spots are first come, first served. Questions? Contact Jason at <a href="tel:+18133521787" style="color:var(--amber);text-decoration:none;font-weight:600">813-352-1787</a>.</div></footer>
+<footer><div class="wrap">Spots are first come, first served. Questions? Contact Jason at <a href="tel:+18133521787" style="color:var(--amber);text-decoration:none;font-weight:600">813-352-1787</a>.<div style="margin-top:16px"><button type="button" class="btn ghost" id="waiverBtn" style="width:auto;padding:10px 22px">Sign the participant waiver</button></div></div></footer>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true">
   <div class="modal" id="modal"></div>
@@ -633,6 +638,92 @@ function showSuccess(ev, role, name, payload, total, res){
   var done = el('button','btn ghost','Done'); done.type='button'; done.style.marginTop='14px'; done.onclick=closeModal; box.appendChild(done);
   m.appendChild(box);
 }
+
+/* ============ WAIVER ============ */
+var WAIVER_HTML = ''
++ '<h4>Who and what this covers</h4>'
++ '<p>Read this Waiver and Release carefully before signing. It affects your legal rights, and you must sign it to take part as a chef, team member, or judge.</p>'
++ '<p>“Participant” means the person signing below. “Released Parties” means Jason Whitten, Chopped Doomsday, Ocean Royale, and each of their owners, employees, volunteers, judges, helpers, and agents, plus the owners and operators of any venue or kitchen used for the events, and their heirs, successors, and assigns.</p>'
++ '<p>This Waiver applies to every Chopped Doomsday event the Participant joins, including setup, practice, competition, judging, tasting, and cleanup: Chopped 1v1 (Sunday, December 20, 2026), Chopped 2v2 (Tuesday, December 29 and Wednesday, December 30, 2026), and Excelsior 2v2 (Sunday, January 17 and Monday, January 18, 2027).</p>'
++ '<h4>Assumption of risk</h4>'
++ '<p>The Participant understands that competing in, judging, or attending a cooking competition carries real risks. These include, but are not limited to:</p>'
++ '<ul><li>Cuts and other injuries from knives, slicers, and kitchen tools</li><li>Burns and scalds from stoves, ovens, hot oil, steam, and hot surfaces, and the risk of fire</li><li>Slips, trips, and falls on wet or crowded floors</li><li>Strains and fatigue from lifting, carrying, and standing for long hours in a fast, timed, crowded kitchen</li><li>Electrical hazards and shared equipment</li><li>Food-borne illness, and allergic reactions to ingredients, including through cross-contact</li><li>The actions of other participants, judges, and helpers</li></ul>'
++ '<p>These risks can cause serious injury, illness, permanent disability, property damage, or death. The Participant knows these risks, accepts them, and chooses to take part voluntarily. The Participant confirms they are at least 18 years old and physically able to take part.</p>'
++ '<h4>Release of all claims</h4>'
++ '<p>In exchange for being allowed to take part, and to the fullest extent permitted by law, the Participant releases, waives, and forever discharges the Released Parties from all claims, demands, losses, damages, and liability of any kind. This includes claims for personal injury, illness, allergic reaction, emotional distress, property damage, and death that arise from or relate to the Participant’s involvement in any Chopped Doomsday event.</p>'
++ '<p>This release applies even if the injury, illness, loss, or damage is caused by the negligence of a Released Party. The Participant also promises not to sue or bring any claim against the Released Parties for these matters. This Waiver binds the Participant’s heirs, family members, executors, and legal representatives.</p>'
++ '<h4>Food allergies and health</h4>'
++ '<p>All food is prepared in shared kitchens with shared tools and surfaces. Common allergens, including peanuts, tree nuts, milk, eggs, wheat, soy, fish, shellfish, and sesame, may be present in any ingredient or dish. The Released Parties cannot guarantee that any ingredient, dish, or piece of equipment is free of allergens or cross-contact.</p>'
++ '<p>The Participant is responsible for knowing their own allergies, dietary needs, and medical conditions. The Participant will not handle, taste, or eat anything they are allergic to or unsure about, and may decline any ingredient or dish at any time. Judges understand that dishes are made by other participants, are not inspected by the organizers, and are tasted voluntarily.</p>'
++ '<p>If the Participant needs medical help, they authorize the organizers to call 911 or arrange emergency care. The Participant is responsible for all resulting medical and transport costs. The Released Parties are not required to provide medical care.</p>'
++ '<h4>Indemnification, belongings, and conduct</h4>'
++ '<p>The Participant agrees to defend and hold harmless the Released Parties from any claim, cost, or expense, including reasonable attorney fees, that arises from the Participant’s own actions or from a claim brought by or for the Participant despite this Waiver.</p>'
++ '<p>The Participant brings personal items, knives, and equipment at their own risk. The Released Parties are not responsible for anything lost, stolen, or damaged.</p>'
++ '<p>The Participant agrees to follow all safety rules and instructions from the organizers, and will not compete, judge, or handle food while impaired by alcohol or drugs. The events are closed to spectators. The organizers may remove anyone who is unsafe or disruptive.</p>'
++ '<h4>Photos, governing law, and other terms</h4>'
++ '<p>The Participant allows Chopped Doomsday and Ocean Royale to take and use photos and video of them at the events, including on websites and social media, without payment.</p>'
++ '<p>This Waiver is governed by the laws of the State of Florida, and any dispute will be brought in the courts of Hillsborough County, Florida. If a court finds any part of this Waiver unenforceable, the rest stays in effect. This Waiver is the complete agreement on these subjects, and an electronic signature counts as a handwritten one.</p>'
++ '<p><b>By signing below, the Participant confirms they have read this Waiver, understand it, and are giving up legal rights, including the right to sue for negligence, by signing it freely.</b></p>';
+
+function openWaiver(){
+  var m = $('modal'); m.textContent='';
+  var x = el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Close'); x.onclick=closeModal; m.appendChild(x);
+  m.appendChild(el('h3',null,'Participant waiver'));
+  m.appendChild(el('p','lead','Chefs, team members, and judges each sign once. Read the waiver, then fill out the form below.'));
+  var box = el('div','wv'); box.innerHTML = WAIVER_HTML; m.appendChild(box);
+
+  var form = document.createElement('form');
+  form.appendChild(field('Full name (printed)','name','text',true));
+  var two = el('div','two'); two.appendChild(field('Email','email','email',true)); two.appendChild(field('Phone','phone','tel',true)); form.appendChild(two);
+  form.appendChild(el('div','pref-title','I am taking part as'));
+  [['Chef or team member','chef'],['Judge','judge']].forEach(function(r,i){
+    var o = el('label','opt'); o.style.margin='0 0 8px'; var rd=document.createElement('input'); rd.type='radio'; rd.name='wrole'; rd.value=r[0]; rd.required=true; o.appendChild(rd); o.appendChild(el('span',null,r[0])); form.appendChild(o);
+  });
+  form.appendChild(el('div','pref-title','Events (check all that apply)'));
+  ['Chopped 1v1, December 20, 2026','Chopped 2v2, December 29 and 30, 2026','Excelsior 2v2, January 17 and 18, 2027'].forEach(function(t){
+    var o = el('label','opt'); o.style.margin='0 0 8px'; var cb=document.createElement('input'); cb.type='checkbox'; cb.name='wevent'; cb.value=t; o.appendChild(cb); o.appendChild(el('span',null,t)); form.appendChild(o);
+  });
+  form.appendChild(field('Emergency contact name and phone','emergency','text',true));
+  form.appendChild(field('Allergies or medical needs to share with the organizers','medical','text',false,'(optional)'));
+  form.appendChild(field('Type your full name to sign','signature','text',true));
+  var ag = el('label','opt'); ag.style.marginTop='14px';
+  var agc = document.createElement('input'); agc.type='checkbox'; agc.name='agree'; agc.required=true; ag.appendChild(agc);
+  ag.appendChild(el('span',null,'I have read this waiver, I understand it, and I agree to it. I am at least 18 years old.'));
+  form.appendChild(ag);
+  var hp = el('div','hp'); var hpi=document.createElement('input'); hpi.type='text'; hpi.name='website'; hpi.tabIndex=-1; hpi.autocomplete='off'; hpi.setAttribute('aria-hidden','true'); hp.appendChild(hpi); form.appendChild(hp);
+  var err = el('div','err'); err.setAttribute('role','alert'); form.appendChild(err);
+  var submit = el('button','btn primary','Sign the waiver'); submit.type='submit'; submit.style.cssText='width:100%;margin-top:16px'; form.appendChild(submit);
+  form.onsubmit = function(e){
+    e.preventDefault(); err.textContent='';
+    var fd = new FormData(form);
+    var events = fd.getAll('wevent');
+    if(!events.length){ err.textContent='Please check at least one event.'; return; }
+    if(String(fd.get('signature')||'').trim().toLowerCase() !== String(fd.get('name')||'').trim().toLowerCase()){ err.textContent='Your typed signature must match your printed name.'; return; }
+    var payload = {type:'waiver', name:fd.get('name'), email:fd.get('email'), phone:fd.get('phone'), role:fd.get('wrole'), events:events,
+      emergency:fd.get('emergency'), medical:fd.get('medical'), signature:fd.get('signature'), agree:true, website:fd.get('website')};
+    submit.disabled=true; submit.textContent='Saving…';
+    send(payload).then(function(res){
+      if(res.ok){ showWaiverDone(String(payload.name||'')); }
+      else { err.textContent = res.error || 'Something went wrong.'; submit.disabled=false; submit.textContent='Sign the waiver'; }
+    });
+  };
+  m.appendChild(form);
+  $('overlay').classList.add('open'); document.body.style.overflow='hidden'; m.scrollTop = 0;
+}
+function showWaiverDone(name){
+  var m=$('modal'); m.textContent='';
+  var x = el('button','x','×'); x.type='button'; x.onclick=closeModal; m.appendChild(x);
+  var box = el('div','okc');
+  box.appendChild(el('div','check','✓'));
+  box.appendChild(el('div','kick','Waiver signed'));
+  box.appendChild(el('h3',null,'Thank you, ' + (name||'friend')));
+  box.appendChild(el('p','who','Signed ' + new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})));
+  var ft = el('div','foot'); ft.appendChild(document.createTextNode('Your signed waiver is on file. Take a screenshot of this page for your records.')); ft.appendChild(document.createElement('br')); ft.appendChild(document.createTextNode('Questions? Contact Jason at ' + ZELLE + '.'));
+  box.appendChild(ft);
+  var done = el('button','btn ghost','Done'); done.type='button'; done.style.marginTop='14px'; done.onclick=closeModal; box.appendChild(done);
+  m.appendChild(box);
+}
+$('waiverBtn').addEventListener('click', openWaiver);
 
 $('overlay').addEventListener('mousedown',function(e){ if(e.target===this) closeModal(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
