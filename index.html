@@ -103,6 +103,10 @@
   details.optional{margin-top:14px}
   details.optional>summary::-webkit-details-marker{display:none}
   details.optional>summary{list-style:none;cursor:pointer;color:var(--amber);font-size:13px;font-weight:600;padding:4px 0}
+  .winner{margin:22px auto 0;max-width:640px;padding:16px 20px;border-radius:14px;border:1px solid rgba(255,200,60,.5);background:linear-gradient(180deg,rgba(255,200,60,.14),rgba(255,200,60,.05));text-align:center}
+  .winner .w-kick{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#ffd36b;font-weight:700}
+  .winner .w-name{font-size:clamp(30px,8vw,46px);font-weight:800;line-height:1.1;margin:6px 0 4px;color:var(--text)}
+  .winner .w-sub{font-size:13px;color:var(--muted)}
   .sale{margin:22px auto 0;max-width:640px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:center;padding:14px 18px;border-radius:14px;background:linear-gradient(90deg,#ffe14d,#ffb800);color:#1a1300;box-shadow:0 0 34px rgba(255,200,0,.28)}
   .sale[hidden]{display:none}
   .sale-text{text-align:left;line-height:1.25}
@@ -173,6 +177,11 @@
         <div><b id="cdD">0</b><small>days</small></div><div><b id="cdH">00</b><small>hrs</small></div><div><b id="cdM">00</b><small>min</small></div><div><b id="cdS">00</b><small>sec</small></div>
       </div>
     </div>
+    <div class="winner" id="winner">
+      <div class="w-kick">Chopped 1v1 champion</div>
+      <div class="w-name">Gary Feir</div>
+      <div class="w-sub">Congratulations to the winner of Chopped 1v1</div>
+    </div>
     <div class="banner" id="demoBanner">Preview mode: not connected to the sign-up sheet yet, so nothing is saved.</div>
   </div>
 </header>
@@ -195,7 +204,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxjmEBDpHoUAwiZSIX9h1MWL2
 // Keep these in sync with the EVENTS block in Code.gs
 var EVENTS = [
   {
-    key:'chopped1v1', noNote:true, tag:'Event 1', name:'Chopped 1v1', due:'2026-12-13',
+    key:'chopped1v1', ended:true, noNote:true, tag:'Event 1', name:'Chopped 1v1', due:'2026-12-13',
     prefs:[],
     how:'Each mystery basket has four ingredients that must be used to make an appetizer or entrée.', judging:['Taste','Presentation','Creativity'],
     dates:[['Sun 12/20','8am – 4pm']],
@@ -280,7 +289,7 @@ function applyConfig(cfg){
   if(!cfg) return;
   EVENTS.forEach(function(ev){
     var c = cfg[ev.key]; if(!c) return;
-    ev.open = c.open !== false;
+    ev.open = ev.ended ? false : c.open !== false;
     if(typeof c.judgeExtra === 'number') ev.judgeExtra = c.judgeExtra;
     if(c.name) ev.name = c.name;
     if(c.chef){ ev.chefCap = c.chef.cap; ev.chefPrice = c.chef.price; ev.chefOpen = c.chef.open !== false; if(c.chef.label) ev.chefTitle = c.chef.label; }
@@ -331,7 +340,7 @@ function render(){
   EVENTS.forEach(function(ev){
     var c = counts[ev.key];
     var card = el('section','card');
-    card.appendChild(el('div','tag',ev.tag));
+    card.appendChild(el('div','tag',ev.tag + (ev.ended ? ' · Ended' : '')));
     card.appendChild(el('h2',null,ev.name));
     var when = el('p','when');
     ev.dates.forEach(function(d){ var s=el('span',null,d[0]+' · '+d[1]); when.appendChild(s); });
@@ -354,7 +363,7 @@ function render(){
     more.appendChild(body);
     card.appendChild(more);
 
-    var evClosed = ev.open === false;
+    var evClosed = !!ev.ended || ev.open === false;
     var chefClosed = evClosed || ev.chefOpen === false;
     var chefLabel = document.createElement('span');
     chefLabel.appendChild(document.createTextNode(ev.chefTitle));
