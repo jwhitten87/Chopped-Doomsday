@@ -17,7 +17,7 @@
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.5;
     background-image:radial-gradient(900px 520px at 50% -8%,rgba(23,198,83,.22),transparent 70%),linear-gradient(180deg,#050706,#0a0d0c)}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .wrap{max-width:1360px;margin:0 auto;padding:0 20px}
   header.hero{padding:72px 0 40px;text-align:center;position:relative;overflow:hidden}
   header.hero .wrap{position:relative;z-index:1}
   .emblem{position:absolute;left:50%;top:44%;width:min(820px,135vw);transform:translate(-50%,-50%);opacity:.55;pointer-events:none;z-index:0}
@@ -40,6 +40,7 @@
   .nospec{margin:12px auto 0;display:inline-block;padding:6px 16px;border:1px solid var(--line);border-radius:99px;background:rgba(23,198,83,.06);color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
   .banner{margin:22px auto 0;display:none;max-width:560px;padding:10px 14px;border:1px dashed var(--amber);border-radius:10px;color:var(--amber);font-size:13px}
   .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));padding:12px 0 70px}
+  @media (min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}}
   .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column}
   .card .tag{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);font-weight:700}
   .card h2{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:44px;margin:4px 0 2px;line-height:1}
@@ -103,6 +104,7 @@
   details.optional{margin-top:14px}
   details.optional>summary::-webkit-details-marker{display:none}
   details.optional>summary{list-style:none;cursor:pointer;color:var(--amber);font-size:13px;font-weight:600;padding:4px 0}
+  .plaque{margin:2px 0 6px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ffd36b}
   .newbadge{font-size:11px;letter-spacing:.16em;padding:3px 10px;border-radius:99px;background:rgba(255,200,60,.16);color:#ffd36b;border:1px solid rgba(255,200,60,.5)}
   .winner{margin:22px auto 0;max-width:640px;padding:16px 20px;border-radius:14px;border:1px solid rgba(255,200,60,.5);background:linear-gradient(180deg,rgba(255,200,60,.14),rgba(255,200,60,.05));text-align:center}
   .winner .w-kick{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#ffd36b;font-weight:700}
@@ -205,7 +207,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxjmEBDpHoUAwiZSIX9h1MWL2
 // Keep these in sync with the EVENTS block in Code.gs
 var EVENTS = [
   {
-    key:'chopped1v1', ended:true, noNote:true, tag:'Event 1', name:'Chopped 1v1', due:'2026-12-13',
+    key:'chopped1v1', plaque:'Tournament Plaque Awarded', ended:true, noNote:true, tag:'Event 1', name:'Chopped 1v1', due:'2026-12-13',
     prefs:[],
     how:'Each mystery basket has four ingredients that must be used to make an appetizer or entrée.', judging:['Taste','Presentation','Creativity'],
     dates:[['Sun 12/20','8am – 4pm']],
@@ -215,17 +217,17 @@ var EVENTS = [
     sessions:[{label:'Sun 12/20, 8am-4pm',cap:3,price:20}]
   },
   {
-    key:'chopped2v2', tag:'Event 2', name:'Chopped 2v2', due:'2026-12-22',
+    key:'chopped2v2', plaque:'Tournament Plaque Awarded', tag:'Event 2', name:'Chopped 2v2', due:'2026-12-22',
     prefs:[{label:'Tue 12/29',options:['Early evening','Late evening']}],
     how:'Each mystery basket has four ingredients that must be used to make an appetizer or entrée.', judging:['Taste','Presentation','Creativity'],
     dates:[['Tue 12/29','5pm – 11pm']],
-    blurb:'Teams of two. Four teams enter. One walks out. One person signs up for the whole team.',
-    team:true, chefCap:4, chefPrice:100, judgeExtra:5, chefTitle:'Team spots', chefNoun:'team',
+    blurb:'Teams of two. Three teams enter. One walks out. One person signs up for the whole team.',
+    team:true, chefCap:3, chefPrice:100, judgeExtra:5, chefTitle:'Team spots', chefNoun:'team',
     judgeHint:'We need three judges for the night.',
     sessions:[{label:'Tue 12/29, 5pm-11pm',cap:3,price:20}]
   },
   {
-    key:'cutthroat', isNew:true, noNote:true, tag:'Event 3', name:'Cutthroat Kitchen', due:'2026-12-23',
+    key:'cutthroat', plaque:'Special Event Plaque Awarded', isNew:true, noNote:true, tag:'Event 3', name:'Cutthroat Kitchen', due:'2026-12-23',
     prefs:[],
     how:'Each chef gets a classic dish and 30 minutes. Between rounds, chefs bid in sabotage auctions to hand opponents handicaps, like tiny utensils. Judges taste blind, not knowing the sabotages, and cut the worst dish each round.', judging:[],
     dates:[['Wed 12/30','5pm – 11pm']],
@@ -235,7 +237,7 @@ var EVENTS = [
     sessions:[{label:'Wed 12/30, 5pm-11pm',cap:1,price:20}]
   },
   {
-    key:'excelsior2v2', tag:'Event 4', name:'Excelsior 2v2', due:'2027-01-10',
+    key:'excelsior2v2', plaque:'Tournament Plaque Awarded', tag:'Event 4', name:'Excelsior 2v2', due:'2027-01-10',
     dayNote:'On Sun 1/17 and Mon 1/18, chefs do not need to be present the entire time. Finals start at 3pm on Mon 1/18, and chefs who advance must be available.',
     prefs:[{label:'Preferred day and time',title:'Match preference (pick one day and time)',options:['Sun 1/17 · Afternoon','Sun 1/17 · Late evening','Mon 1/18 · Morning','Mon 1/18 · Afternoon']}],
     how:'This mode is a fast-paced line kitchen. Fill tickets sent in by the judges: sides, appetizers, entrées, and desserts.', judging:['Time','Taste','Presentation','Accuracy'],
@@ -338,7 +340,7 @@ function meter(label, taken, cap, closed){
   var box = el('div','meter');
   var row = el('div','row');
   var lb = el('b'); if(label && label.nodeType) lb.appendChild(label); else lb.textContent = label; row.appendChild(lb);
-  var r = el('em', (full||closed) ? 'full-txt' : null, !loaded ? '…' : (closed ? 'Closed' : (full ? 'Full · waitlist open' : left + ' of ' + cap + ' left')));
+  var r = el('em', (full||closed) ? 'full-txt' : null, !loaded ? '…' : (closed ? 'Closed' : (full ? 'Full · waitlist' : left + ' of ' + cap + ' left')));
   row.appendChild(r);
   var bar = el('div','bar'+((full||closed)?' full':''));
   var i = el('i'); i.style.width = (loaded ? Math.min(taken/cap,1)*100 : 0) + '%';
@@ -355,6 +357,7 @@ function render(){
     if(ev.isNew) tg.appendChild(el('span','newbadge','New'));
     card.appendChild(tg);
     card.appendChild(el('h2',null,ev.name));
+    if(ev.plaque) card.appendChild(el('p','plaque',ev.plaque));
     var when = el('p','when');
     ev.dates.forEach(function(d){ var s=el('span',null,d[0]+' · '+d[1]); when.appendChild(s); });
     card.appendChild(when);
