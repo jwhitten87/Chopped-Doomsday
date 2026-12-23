@@ -608,8 +608,8 @@ function showWaitlisted(ev, role, name, waitLabels){
 }
 function showSuccess(ev, role, name, payload, total, res){
   res = res || {};
-  var waitList = role==='chef' ? (res.waitlisted ? ['x'] : []) : (res.waitlisted || []);
-  if(role==='chef' && res.waitlisted){ return showWaitlisted(ev, role, name, []); }
+  var waitList = role==='chef' ? [] : (Array.isArray(res.waitlisted) ? res.waitlisted : []);
+  if(role==='chef' && res.waitlisted === true){ return showWaitlisted(ev, role, name, []); }
   if(role==='judge' && waitList.length && !(res.signedUp||[]).length){ return showWaitlisted(ev, role, name, waitList); }
   if(role==='judge' && res.signedUp){ payload = Object.assign({}, payload, {sessions: res.signedUp}); }
   var m=$('modal'); m.textContent='';
