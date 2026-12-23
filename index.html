@@ -41,7 +41,7 @@
   .banner{margin:22px auto 0;display:none;max-width:560px;padding:10px 14px;border:1px dashed var(--amber);border-radius:10px;color:var(--amber);font-size:13px}
   .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));padding:12px 0 70px}
   .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column}
-  .card .tag{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);font-weight:700}
+  .card .tag{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);font-weight:700}
   .card h2{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:44px;margin:4px 0 2px;line-height:1}
   .when{color:var(--text);font-weight:600;font-size:14px;margin:0}
   .when span{display:block;color:var(--muted);font-weight:500}
@@ -103,6 +103,7 @@
   details.optional{margin-top:14px}
   details.optional>summary::-webkit-details-marker{display:none}
   details.optional>summary{list-style:none;cursor:pointer;color:var(--amber);font-size:13px;font-weight:600;padding:4px 0}
+  .newbadge{font-size:11px;letter-spacing:.16em;padding:3px 10px;border-radius:99px;background:rgba(255,200,60,.16);color:#ffd36b;border:1px solid rgba(255,200,60,.5)}
   .winner{margin:22px auto 0;max-width:640px;padding:16px 20px;border-radius:14px;border:1px solid rgba(255,200,60,.5);background:linear-gradient(180deg,rgba(255,200,60,.14),rgba(255,200,60,.05));text-align:center}
   .winner .w-kick{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#ffd36b;font-weight:700}
   .winner .w-name{font-size:clamp(30px,8vw,46px);font-weight:800;line-height:1.1;margin:6px 0 4px;color:var(--text)}
@@ -217,14 +218,24 @@ var EVENTS = [
     key:'chopped2v2', tag:'Event 2', name:'Chopped 2v2', due:'2026-12-22',
     prefs:[{label:'Tue 12/29',options:['Early evening','Late evening']}],
     how:'Each mystery basket has four ingredients that must be used to make an appetizer or entrée.', judging:['Taste','Presentation','Creativity'],
-    dates:[['Tue 12/29','5pm – 11pm'],['Wed 12/30','5pm – 11pm · Finals']],
-    blurb:'Teams of two. Four teams enter. One walks out. Teams that advance to the finals must be available both days. One person signs up for the whole team.',
+    dates:[['Tue 12/29','5pm – 11pm']],
+    blurb:'Teams of two. Four teams enter. One walks out. One person signs up for the whole team.',
     team:true, chefCap:4, chefPrice:100, judgeExtra:5, chefTitle:'Team spots', chefNoun:'team',
-    judgeHint:'Free both days or just one? Pick whichever you can do. We need three judges each day.',
-    sessions:[{label:'Tue 12/29, 5pm-11pm',cap:3,price:20},{label:'Wed 12/30, 5pm-11pm (finals)',cap:3,price:20}]
+    judgeHint:'We need three judges for the night.',
+    sessions:[{label:'Tue 12/29, 5pm-11pm',cap:3,price:20}]
   },
   {
-    key:'excelsior2v2', tag:'Event 3', name:'Excelsior 2v2', due:'2027-01-10',
+    key:'cutthroat', isNew:true, noNote:true, tag:'Event 3', name:'Cutthroat Kitchen', due:'2026-12-23',
+    prefs:[],
+    how:'Each chef gets a classic dish and 30 minutes. Between rounds, chefs bid in sabotage auctions to hand opponents handicaps, like tiny utensils. Judges taste blind, not knowing the sabotages, and cut the worst dish each round.', judging:[],
+    dates:[['Wed 12/30','5pm – 11pm']],
+    blurb:'Four solo chefs. One survives.',
+    team:false, chefCap:4, chefPrice:25, judgeExtra:20, chefTitle:'Chef spots', chefNoun:'chef',
+    judgeHint:'We need one judge for the night.',
+    sessions:[{label:'Wed 12/30, 5pm-11pm',cap:1,price:20}]
+  },
+  {
+    key:'excelsior2v2', tag:'Event 4', name:'Excelsior 2v2', due:'2027-01-10',
     dayNote:'On Sun 1/17 and Mon 1/18, chefs do not need to be present the entire time. Finals start at 3pm on Mon 1/18, and chefs who advance must be available.',
     prefs:[{label:'Preferred day and time',title:'Match preference (pick one day and time)',options:['Sun 1/17 · Afternoon','Sun 1/17 · Late evening','Mon 1/18 · Morning','Mon 1/18 · Afternoon']}],
     how:'This mode is a fast-paced line kitchen. Fill tickets sent in by the judges: sides, appetizers, entrées, and desserts.', judging:['Time','Taste','Presentation','Accuracy'],
@@ -340,7 +351,9 @@ function render(){
   EVENTS.forEach(function(ev){
     var c = counts[ev.key];
     var card = el('section','card');
-    card.appendChild(el('div','tag',ev.tag + (ev.ended ? ' · Ended' : '')));
+    var tg = el('div','tag'); tg.appendChild(el('span',null,ev.tag + (ev.ended ? ' · Ended' : '')));
+    if(ev.isNew) tg.appendChild(el('span','newbadge','New'));
+    card.appendChild(tg);
     card.appendChild(el('h2',null,ev.name));
     var when = el('p','when');
     ev.dates.forEach(function(d){ var s=el('span',null,d[0]+' · '+d[1]); when.appendChild(s); });
@@ -354,9 +367,11 @@ function render(){
     if(ev.how){
       var how = el('div','how');
       how.appendChild(el('p',null,ev.how));
-      var chips = el('div','chips'); chips.appendChild(el('small',null,'Judged on'));
-      (ev.judging||[]).forEach(function(j){ chips.appendChild(el('span',null,j)); });
-      how.appendChild(chips);
+      if(ev.judging && ev.judging.length){
+        var chips = el('div','chips'); chips.appendChild(el('small',null,'Judged on'));
+        ev.judging.forEach(function(j){ chips.appendChild(el('span',null,j)); });
+        how.appendChild(chips);
+      }
       if(!ev.noNote) how.appendChild(el('p','note', (ev.dayNote || ('On ' + ev.dates[0][0] + ', chefs do not need to be present the entire time.')) + (ev.prefs && ev.prefs.length ? ' Choose your match preference when you sign up.' : '')));
       body.appendChild(how);
     }
@@ -653,7 +668,7 @@ var WAIVER_HTML = ''
 + '<h4>Who and what this covers</h4>'
 + '<p>Read this Waiver and Release carefully before signing. It affects your legal rights, and you must sign it to take part as a chef, team member, or judge.</p>'
 + '<p>“Participant” means the person signing below. “Released Parties” means Jason Whitten, Chopped Doomsday, Ocean Royale, and each of their owners, employees, volunteers, judges, helpers, and agents, plus the owners and operators of any venue or kitchen used for the events, and their heirs, successors, and assigns.</p>'
-+ '<p>This Waiver applies to every Chopped Doomsday event the Participant joins, including setup, practice, competition, judging, tasting, and cleanup: Chopped 1v1 (Sunday, December 20, 2026), Chopped 2v2 (Tuesday, December 29 and Wednesday, December 30, 2026), and Excelsior 2v2 (Sunday, January 17 and Monday, January 18, 2027).</p>'
++ '<p>This Waiver applies to every Chopped Doomsday event the Participant joins, including setup, practice, competition, judging, tasting, and cleanup: Chopped 1v1 (Sunday, December 20, 2026), Chopped 2v2 (Tuesday, December 29, 2026), Cutthroat Kitchen (Wednesday, December 30, 2026), and Excelsior 2v2 (Sunday, January 17 and Monday, January 18, 2027).</p>'
 + '<h4>Assumption of risk</h4>'
 + '<p>The Participant understands that competing in, judging, or attending a cooking competition carries real risks. These include, but are not limited to:</p>'
 + '<ul><li>Cuts and other injuries from knives, slicers, and kitchen tools</li><li>Burns and scalds from stoves, ovens, hot oil, steam, and hot surfaces, and the risk of fire</li><li>Slips, trips, and falls on wet or crowded floors</li><li>Strains and fatigue from lifting, carrying, and standing for long hours in a fast, timed, crowded kitchen</li><li>Electrical hazards and shared equipment</li><li>Food-borne illness, and allergic reactions to ingredients, including through cross-contact</li><li>The actions of other participants, judges, and helpers</li></ul>'
@@ -689,7 +704,7 @@ function openWaiver(){
     var o = el('label','opt'); o.style.margin='0 0 8px'; var rd=document.createElement('input'); rd.type='radio'; rd.name='wrole'; rd.value=r[0]; rd.required=true; o.appendChild(rd); o.appendChild(el('span',null,r[0])); form.appendChild(o);
   });
   form.appendChild(el('div','pref-title','Events (check all that apply)'));
-  ['Chopped 1v1, December 20, 2026','Chopped 2v2, December 29 and 30, 2026','Excelsior 2v2, January 17 and 18, 2027'].forEach(function(t){
+  ['Chopped 1v1, December 20, 2026','Chopped 2v2, December 29, 2026','Cutthroat Kitchen, December 30, 2026','Excelsior 2v2, January 17 and 18, 2027'].forEach(function(t){
     var o = el('label','opt'); o.style.margin='0 0 8px'; var cb=document.createElement('input'); cb.type='checkbox'; cb.name='wevent'; cb.value=t; o.appendChild(cb); o.appendChild(el('span',null,t)); form.appendChild(o);
   });
   form.appendChild(field('Emergency contact name and phone','emergency','text',true));
